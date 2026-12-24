@@ -10,6 +10,7 @@ The scripts live here so that the theme repositories contain only theme files.
 | `fastfetch-theme.sh` | Adds the pixel-art [Fastfetch](https://github.com/fastfetch-cli/fastfetch) layout of a theme and switches it with the theme |
 | `render-intro.sh` | Renders a zoom intro in another size, such as 4K, or from your own wallpaper |
 | `play-intro.sh` | Plays an intro video once, to test a new render |
+| `animate-loop.py` | Turns a wallpaper into an animated loop with Google Veo 3.1. Drafts cost money |
 
 ## Get the scripts
 
@@ -18,7 +19,7 @@ git clone https://github.com/hexawulf/omarchy-theme-extras.git
 cd omarchy-theme-extras
 ```
 
-Every script has `--help` and `--dry-run`. A dry run prints the actions and changes nothing.
+Every script has `--help`. The scripts that change something also have `--dry-run`, which prints the actions and changes nothing.
 
 ## Ghostty themes
 
@@ -81,19 +82,46 @@ You can also use your own wallpaper:
 
 `--focus` sets the point that the video zooms out from. The script needs `ffmpeg`.
 
+## Animated wallpapers
+
+`animate-loop.py` makes a loop in which the subject of your wallpaper really moves. Veo 3.1 gets the wallpaper as the first and the last frame, so the clip ends where it starts.
+
+You need [uv](https://docs.astral.sh/uv/), `ffmpeg`, a GPU with Vulkan, and a Google Cloud project with billing. The API key must have access to the Agent Platform (Vertex AI) API.
+
+**Every draft costs money.** An 8 second draft with the default settings costs about $0.64. The script shows the estimate and asks before it sends anything. It sends your wallpaper to Google.
+
+```bash
+export GEMINI_API_KEY='...' GOOGLE_CLOUD_PROJECT='...'
+./animate-loop.py draft wallpaper.jpg --out draft1.mp4 --prompt-file prompt.txt --dry-run
+./animate-loop.py draft wallpaper.jpg --out draft1.mp4 --prompt-file prompt.txt
+mpv --loop draft1.mp4
+```
+
+When you like a draft, make the final video. This step is free and runs on your computer:
+
+```bash
+./animate-loop.py finish wallpaper.jpg draft1.mp4 --out loops/wallpaper.mp4
+```
+
+It enlarges the clip to 2560x1440 with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), which it downloads once. Then it restores the original texture where nothing moves, and fades the end into the wallpaper. At the end it measures the result. Run `animate-loop.py check` to measure a loop again.
+
+If a draft stops before the clip is ready, run `./animate-loop.py fetch draft1.mp4`. This does not cost more.
+
+Omarchy plays a loop from `backgrounds/loops/`. The video must have the same name as the wallpaper.
+
 ## Themes
 
-| Theme | Mode | Fastfetch | Intro |
-|---|---|---|---|
-| [Azure Automaton](https://github.com/hexawulf/omarchy-azure-automaton) | Light | Yes | Zoom |
-| [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Zoom |
-| [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | Mist |
-| [Mochen](https://github.com/hexawulf/omarchy-mochen-theme) | Light | Yes | Mist |
-| [Mumen](https://github.com/hexawulf/omarchy-mumen-theme) | Light | Yes | Mist |
-| [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom |
-| [Redshift Reverie](https://github.com/hexawulf/omarchy-redshift-reverie-theme) | Light | Yes | Zoom |
-| [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | Mist |
-| [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | Mist |
+| Theme | Mode | Fastfetch | Intro | Loop |
+|---|---|---|---|---|
+| [Azure Automaton](https://github.com/hexawulf/omarchy-azure-automaton) | Light | Yes | Zoom | No |
+| [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Zoom | No |
+| [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | Mist | No |
+| [Mochen](https://github.com/hexawulf/omarchy-mochen-theme) | Light | Yes | Mist | No |
+| [Mumen](https://github.com/hexawulf/omarchy-mumen-theme) | Light | Yes | Mist | No |
+| [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom | No |
+| [Redshift Reverie](https://github.com/hexawulf/omarchy-redshift-reverie-theme) | Light | Yes | Zoom | Yes |
+| [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | Mist | No |
+| [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | Mist | No |
 
 `render-intro.sh` makes zoom intros only. The mist intros are finished clips.
 

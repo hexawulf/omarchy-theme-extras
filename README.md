@@ -123,12 +123,12 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 |---|---|---|---|---|
 | [Azure Automaton](https://github.com/hexawulf/omarchy-azure-automaton) | Light | Yes | Zoom | No |
 | [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Zoom | No |
-| [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | Mist | 4K |
+| [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | 4K walk | 4K |
 | [Mochen](https://github.com/hexawulf/omarchy-mochen-theme) | Light | Yes | Mist | No |
 | [Mumen](https://github.com/hexawulf/omarchy-mumen-theme) | Light | Yes | Mist | No |
 | [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom | 4K |
 | [Redshift Reverie](https://github.com/hexawulf/omarchy-redshift-reverie-theme) | Light | Yes | Zoom | Yes |
-| [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | Mist | No |
+| [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | 4K walk | 4K |
 | [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | Mist | No |
 
 `render-intro.sh` makes zoom intros only. The mist intros are finished clips.

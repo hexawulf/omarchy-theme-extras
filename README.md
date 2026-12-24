@@ -111,6 +111,8 @@ You can join drafts, because each one starts and ends on the wallpaper. For a 4K
 ./animate-loop.py finish wallpaper.jpg draft1.mp4 draft2.mp4 --out loops/wallpaper.mp4 --res 3840x2160 --crf 28
 ```
 
+A subject can also leave the picture and come back. Make the first draft with `--open-end`. Save its last frame as a picture, and use that picture as the start of the second draft. End the second draft with `--last-frame wallpaper.jpg`.
+
 If a draft stops before the clip is ready, run `./animate-loop.py fetch draft1.mp4`. This does not cost more.
 
 Omarchy plays a loop from `backgrounds/loops/`. The video must have the same name as the wallpaper.
@@ -121,7 +123,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 |---|---|---|---|---|
 | [Azure Automaton](https://github.com/hexawulf/omarchy-azure-automaton) | Light | Yes | Zoom | No |
 | [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Zoom | No |
-| [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | Mist | No |
+| [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | Mist | 4K |
 | [Mochen](https://github.com/hexawulf/omarchy-mochen-theme) | Light | Yes | Mist | No |
 | [Mumen](https://github.com/hexawulf/omarchy-mumen-theme) | Light | Yes | Mist | No |
 | [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom | 4K |

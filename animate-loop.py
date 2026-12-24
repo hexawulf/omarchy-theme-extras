@@ -35,7 +35,7 @@ NEGATIVE = ("camera movement, zoom, pan, cuts, new objects, new characters, text
 ESRGAN_URL = ("https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/"
               "realesrgan-ncnn-vulkan-20220424-ubuntu.zip")
 ESRGAN_SHA256 = "e5aa6eb131234b87c0c51f82b89390f5e3e642b7b70f2b9bbe95b6a285a40c96"
-MAX_MB, MAX_SECONDS, MIN_PSNR = 8, 20, 36.0
+MAX_MB, MAX_SECONDS, MIN_PSNR, MAX_JUMP = 8, 20, 36.0, 1.5
 
 
 def die(message):
@@ -112,6 +112,11 @@ def collect(operation, out, limit=600):
     die(f"the job is still running. Collect it later with: animate-loop.py fetch {out}")
 
 
+def picture(image):
+    jpeg = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
+    return {"bytesBase64Encoded": base64.b64encode(jpeg).decode(), "mimeType": "image/jpeg"}
+
+
 def cmd_draft(a):
     prompt = a.prompt_file.read_text().strip() if a.prompt_file else (a.prompt or "").strip()
     if not prompt:
@@ -121,6 +126,7 @@ def cmd_draft(a):
     cost = PRICES[a.model, a.resolution] * a.seconds
     still = load_still(a.wallpaper, *SIZES[a.resolution])
     print(f"Model: {MODELS[a.model]}, {a.resolution}, {a.seconds} s, no audio\n"
+          f"Ends on: {'anything' if a.open_end else a.last_frame or a.wallpaper}\n"
           f"Estimated cost: ${cost:.2f} (listed price, check your billing page)\nPrompt: {prompt}")
     if a.dry_run:
         print("[dry-run] Nothing was sent.")
@@ -132,13 +138,14 @@ def cmd_draft(a):
             die("add --yes to accept the cost")
         if input("Send it? Type yes: ").strip().lower() != "yes":
             die("cancelled")
-    jpeg = cv2.imencode(".jpg", still, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
-    frame = {"bytesBase64Encoded": base64.b64encode(jpeg).decode(), "mimeType": "image/jpeg"}
+    # The same picture as first and last frame is what makes the clip a loop.
+    instance = {"prompt": prompt, "image": picture(still)}
+    if not a.open_end:
+        instance["lastFrame"] = picture(load_still(a.last_frame or a.wallpaper, *SIZES[a.resolution]))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     path = f"projects/{project}/locations/us-central1/publishers/google/models/{MODELS[a.model]}"
-    # The same picture as first and last frame is what makes the clip a loop.
     operation = veo(path, "predictLongRunning", {
-        "instances": [{"prompt": prompt, "image": frame, "lastFrame": frame}],
+        "instances": [instance],
         "parameters": {"aspectRatio": "16:9", "durationSeconds": a.seconds, "resolution": a.resolution,
                        "generateAudio": False, "sampleCount": 1, "negativePrompt": a.negative}})["name"]
     Path(f"{a.out}.op").write_text(operation)
@@ -314,16 +321,21 @@ def check(wallpaper, loop):
         first, last = cv2.imread(f"{tmp}/e1.png"), cv2.imread(f"{tmp}/e2.png")
         start = read(small[0])
         moved = max(float(np.percentile(np.abs(read(f) - start), 99)) for f in small[::6])
+        # A loop can restart in mid-movement. Then the restart must be a step like its neighbours.
+        ends = [read(f) for f in small[-9:] + small[:9]]
+        steps = [float(np.abs(b - a).mean()) for a, b in zip(ends, ends[1:])]
+        jump = steps.pop(8) / max(max(steps), 0.01)
     still = load_still(wallpaper, info["width"], info["height"])
     rows = [("first frame matches the wallpaper", psnr(first, still), MIN_PSNR, "dB"),
-            ("last frame matches the wallpaper", psnr(last, still), MIN_PSNR, "dB"),
-            ("restart of the loop", psnr(last, first), MIN_PSNR, "dB"),
             ("something moves", moved, 8, "levels")]
     good = True
     for name, value, limit, unit in rows:
         good &= value >= limit
         print(f"{'PASS' if value >= limit else 'FAIL'}  {name}: {value:.1f} {unit} (min {limit:g})")
-    for name, ok in ((f"size {mb:.1f} MB (max {MAX_MB})", mb <= MAX_MB),
+    restart = psnr(last, first)
+    for name, ok in ((f"restart of the loop: {restart:.1f} dB (min {MIN_PSNR:g}), or {jump:.1f} times "
+                      f"the largest step around it (max {MAX_JUMP:g})", restart >= MIN_PSNR or jump <= MAX_JUMP),
+                     (f"size {mb:.1f} MB (max {MAX_MB})", mb <= MAX_MB),
                      (f"length {info['seconds']:.1f} s (max {MAX_SECONDS})", info["seconds"] <= MAX_SECONDS),
                      ("no audio", not info["audio"])):
         good &= ok
@@ -361,6 +373,10 @@ def main():
     p.add_argument("--out", type=Path, required=True, help="clip to write, for example draft1.mp4")
     p.add_argument("--prompt", help="what moves and what stays still")
     p.add_argument("--prompt-file", type=existing)
+    end = p.add_mutually_exclusive_group()
+    end.add_argument("--last-frame", type=existing, metavar="IMAGE",
+                     help="end on this picture (default: the wallpaper)")
+    end.add_argument("--open-end", action="store_true", help="let the clip end anywhere")
     p.add_argument("--negative", default=NEGATIVE, help="what must not happen")
     p.add_argument("--model", choices=MODELS, default="fast")
     p.add_argument("--resolution", choices=SIZES, default="720p")

@@ -6,6 +6,7 @@ The scripts live here so that the theme repositories contain only theme files.
 
 | Script | Use |
 |---|---|
+| `ghostty-theme.sh` | Adds the [Ghostty](https://ghostty.org/) theme of a theme and switches it with the theme |
 | `fastfetch-theme.sh` | Adds the pixel-art [Fastfetch](https://github.com/fastfetch-cli/fastfetch) layout of a theme and switches it with the theme |
 | `render-intro.sh` | Renders a zoom intro in another size, such as 4K, or from your own wallpaper |
 | `play-intro.sh` | Plays an intro video once, to test a new render |
@@ -18,6 +19,23 @@ cd omarchy-theme-extras
 ```
 
 Every script has `--help` and `--dry-run`. A dry run prints the actions and changes nothing.
+
+## Ghostty themes
+
+```bash
+./ghostty-theme.sh install mumen --dry-run
+./ghostty-theme.sh install mumen
+```
+
+The script copies the theme file to `~/.config/ghostty/themes/` and adds an Omarchy hook. Ghostty uses the file while the theme is active. With other themes it uses the colors that Omarchy generates.
+
+If you already have a `20-ghostty-theme` hook with a theme list, the script adds one entry to it. It makes a backup before it changes your hook or your Ghostty config.
+
+To remove a Ghostty theme:
+
+```bash
+./ghostty-theme.sh uninstall mumen
+```
 
 ## Fastfetch layouts
 
@@ -73,6 +91,7 @@ You can also use your own wallpaper:
 | [Mochen](https://github.com/hexawulf/omarchy-mochen-theme) | Light | Yes | Mist |
 | [Mumen](https://github.com/hexawulf/omarchy-mumen-theme) | Light | Yes | Mist |
 | [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom |
+| [Redshift Reverie](https://github.com/hexawulf/omarchy-redshift-reverie-theme) | Light | Yes | Zoom |
 | [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | Mist |
 | [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | Mist |
 

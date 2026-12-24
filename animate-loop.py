@@ -11,7 +11,7 @@
 
   draft    Send the wallpaper to Veo 3.1 and save the clip. THIS COSTS MONEY.
   fetch    Collect a clip that was still running when "draft" stopped. No new charge.
-  finish   Enlarge a clip, restore the wallpaper texture, close the loop. Free and local.
+  finish   Enlarge one or more clips, restore the wallpaper texture, close the loop. Free and local.
   check    Measure a finished loop against the wallpaper. Free and local.
 
 "draft" reads GEMINI_API_KEY and GOOGLE_CLOUD_PROJECT from the environment. The key must be
@@ -191,7 +191,7 @@ def movement(job):
     """Small map of how far a frame is from the first frame."""
     frame, first = job
     delta = np.abs(read(frame) - read(first)).max(2)
-    return cv2.resize(cv2.GaussianBlur(delta, (0, 0), 4), (640, 360), interpolation=cv2.INTER_AREA)
+    return cv2.resize(cv2.GaussianBlur(delta, (0, 0), delta.shape[1] / 320), (640, 360), interpolation=cv2.INTER_AREA)
 
 
 def rebuild(job):
@@ -208,71 +208,84 @@ def rebuild(job):
     return np.clip(out + 0.5, 0, 255).astype(np.uint8).tobytes()
 
 
+def enlarge(clip, folder, engine, fade):
+    """Split a clip into frames and double their size. Returns the small and the big frames."""
+    small, big = folder / "small", folder / "big"
+    small.mkdir(parents=True), big.mkdir()
+    subprocess.run(["ffmpeg", "-v", "error", "-i", clip, "-fps_mode", "passthrough",
+                    small / "%04d.png"], check=True)
+    frames = sorted(small.iterdir())
+    if len(frames) <= fade + 1:
+        die(f"the clip is too short: {clip}")
+    print(f"Enlarging {len(frames)} frames of {clip.name} ...", flush=True)
+    run = subprocess.run([engine / "realesrgan-ncnn-vulkan", "-i", small, "-o", big, "-n",
+                          "realesr-animevideov3", "-s", "2", "-m", engine / "models"],
+                         capture_output=True, text=True)
+    if run.returncode or len(list(big.iterdir())) != len(frames):
+        die("Real-ESRGAN failed. It needs a GPU with Vulkan.\n" + run.stderr[-500:])
+    return frames, [big / f.name for f in frames]
+
+
+def feed(pool, stream, wallpaper, frames, big, fade, size):
+    """Rebuild one clip and send its frames to the encoder."""
+    count = len(frames)
+    maps = np.stack(list(pool.map(movement, ((f, frames[0]) for f in frames))))
+    # Average over neighbouring frames, or the texture flickers at moving edges.
+    weights = np.exp(-0.5 * (np.arange(-5, 6) / 2.0) ** 2)
+    weights /= weights.sum()
+    padded = np.pad(maps, ((5, 5), (0, 0), (0, 0)), mode="edge")
+    steady = sum(w * padded[i:i + count] for i, w in enumerate(weights))
+    steady[0] = maps[0]
+    jobs = [(big[i], big[0], wallpaper, steady[i],
+             smooth(min(max((i - (count - 1 - fade)) / (fade + 1), 0), 1)), size) for i in range(count)]
+    for i in range(0, count, 12):
+        for data in pool.map(rebuild, jobs[i:i + 12]):
+            stream.write(data)
+
+
 def cmd_finish(a):
     need("ffmpeg", "ffprobe")
-    info = probe(a.clip)
+    infos = [probe(clip) for clip in a.clips]
     size = tuple(int(n) for n in a.res.split("x"))
+    if len({info["fps"] for info in infos}) > 1:
+        die("all clips need the same frame rate")
     if a.out.exists() and not a.force:
         die(f"{a.out} exists. Use --force to replace it.")
     if a.dry_run:
-        print(f"[dry-run] Would turn {a.clip} ({info['width']}x{info['height']}, {info['seconds']:.1f} s) "
-              f"into {a.out} at {a.res}")
+        for clip, info in zip(a.clips, infos):
+            print(f"[dry-run] Clip {clip} ({info['width']}x{info['height']}, {info['seconds']:.1f} s)")
+        print(f"[dry-run] Would write {a.out} at {a.res}, {sum(i['seconds'] for i in infos):.1f} s")
         return
     load_still(a.wallpaper, *size)
     engine = esrgan_dir()
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    # The frames need about 1.5 GB for an 8 second clip, so they go next to the output, not in /tmp.
-    with tempfile.TemporaryDirectory(dir=a.out.parent, prefix=".animate-loop-") as tmp:
-        small, big = Path(tmp) / "small", Path(tmp) / "big"
-        small.mkdir(), big.mkdir()
-        subprocess.run(["ffmpeg", "-v", "error", "-i", a.clip, "-fps_mode", "passthrough",
-                        small / "%04d.png"], check=True)
-        frames = sorted(small.iterdir())
-        count = len(frames)
-        if count <= a.fade + 1:
-            die("the clip is too short")
-        print(f"Enlarging {count} frames ...", flush=True)
-        run = subprocess.run([engine / "realesrgan-ncnn-vulkan", "-i", small, "-o", big, "-n",
-                              "realesr-animevideov3", "-s", "2", "-m", engine / "models"],
-                             capture_output=True, text=True)
-        if run.returncode or len(list(big.iterdir())) != count:
-            die("Real-ESRGAN failed. It needs a GPU with Vulkan.\n" + run.stderr[-500:])
-        print("Rebuilding and encoding ...", flush=True)
-        part = a.out.with_name(a.out.stem + ".part.mp4")
-        encoder = subprocess.Popen(
-            ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", a.res,
-             "-framerate", info["fps"], "-i", "-",
-             "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-             "-c:v", "libx264", "-preset", "slow", "-crf", str(a.crf), "-g", "48",
-             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
-             "-color_range", "tv", "-an", "-movflags", "+faststart", part], stdin=subprocess.PIPE)
-        try:
-            # "spawn", because forked workers hang after OpenCV has used threads in this process.
-            with ProcessPoolExecutor(min(6, os.cpu_count() or 1),
-                                     mp_context=multiprocessing.get_context("spawn")) as pool:
-                maps = np.stack(list(pool.map(movement, ((f, frames[0]) for f in frames))))
-                # Average over neighbouring frames, or the texture flickers at moving edges.
-                weights = np.exp(-0.5 * (np.arange(-5, 6) / 2.0) ** 2)
-                weights /= weights.sum()
-                padded = np.pad(maps, ((5, 5), (0, 0), (0, 0)), mode="edge")
-                steady = sum(w * padded[i:i + count] for i, w in enumerate(weights))
-                steady[0] = maps[0]
-                fades = [smooth(min(max((i - (count - 1 - a.fade)) / (a.fade + 1), 0), 1))
-                         for i in range(count)]
-                jobs = [(big / f.name, big / frames[0].name, a.wallpaper, steady[i], fades[i], size)
-                        for i, f in enumerate(frames)]
-                for i in range(0, count, 12):
-                    for data in pool.map(rebuild, jobs[i:i + 12]):
-                        encoder.stdin.write(data)
-            encoder.stdin.close()
-            if encoder.wait():
-                die("ffmpeg could not write the loop")
-            part.replace(a.out)
-        finally:
-            if encoder.poll() is None:
-                encoder.kill()
-                encoder.wait()
-            part.unlink(missing_ok=True)
+    part = a.out.with_name(a.out.stem + ".part.mp4")
+    encoder = subprocess.Popen(
+        ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", a.res,
+         "-framerate", infos[0]["fps"], "-i", "-",
+         "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+         "-c:v", "libx264", "-preset", "slow", "-crf", str(a.crf), "-g", "48",
+         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+         "-color_range", "tv", "-an", "-movflags", "+faststart", part], stdin=subprocess.PIPE)
+    try:
+        # "spawn", because forked workers hang after OpenCV has used threads in this process.
+        with ProcessPoolExecutor(min(6, os.cpu_count() or 1),
+                                 mp_context=multiprocessing.get_context("spawn")) as pool:
+            for clip in a.clips:
+                # Frames need up to 4 GB per clip, so they go next to the output, not in /tmp.
+                with tempfile.TemporaryDirectory(dir=a.out.parent, prefix=".animate-loop-") as tmp:
+                    frames, big = enlarge(clip, Path(tmp), engine, a.fade)
+                    print("Rebuilding and encoding ...", flush=True)
+                    feed(pool, encoder.stdin, a.wallpaper, frames, big, a.fade, size)
+        encoder.stdin.close()
+        if encoder.wait():
+            die("ffmpeg could not write the loop")
+        part.replace(a.out)
+    finally:
+        if encoder.poll() is None:
+            encoder.kill()
+            encoder.wait()
+        part.unlink(missing_ok=True)
     print(f"Wrote {a.out}")
     if a.preview:
         a.preview.parent.mkdir(parents=True, exist_ok=True)
@@ -361,11 +374,13 @@ def main():
     p.add_argument("out", type=Path, help="the --out name of the draft")
     p.set_defaults(run=cmd_fetch)
 
-    p = sub.add_parser("finish", help="make the final loop from a clip")
+    p = sub.add_parser("finish", help="make the final loop from one or more clips")
     p.add_argument("wallpaper", type=existing)
-    p.add_argument("clip", type=existing)
+    p.add_argument("clips", type=existing, nargs="+", metavar="clip",
+                   help="one or more drafts, joined in this order")
     p.add_argument("--out", type=Path, required=True, help="for example backgrounds/loops/01-name.mp4")
-    p.add_argument("--res", type=even_size, default="2560x1440")
+    p.add_argument("--res", type=even_size, default="2560x1440",
+                   help="for 3840x2160, use 1080p drafts (default: 2560x1440)")
     p.add_argument("--crf", type=int, choices=range(10, 36), metavar="10-35", default=19,
                    help="H.264 quality, lower is better and larger (default: 19)")
     p.add_argument("--fade", type=int, choices=range(0, 49), metavar="0-48", default=12,

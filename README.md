@@ -105,6 +105,12 @@ When you like a draft, make the final video. This step is free and runs on your 
 
 It enlarges the clip to 2560x1440 with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), which it downloads once. Then it restores the original texture where nothing moves, and fades the end into the wallpaper. At the end it measures the result. Run `animate-loop.py check` to measure a loop again.
 
+You can join drafts, because each one starts and ends on the wallpaper. For a 4K loop, make the drafts with `--resolution 1080p`:
+
+```bash
+./animate-loop.py finish wallpaper.jpg draft1.mp4 draft2.mp4 --out loops/wallpaper.mp4 --res 3840x2160 --crf 28
+```
+
 If a draft stops before the clip is ready, run `./animate-loop.py fetch draft1.mp4`. This does not cost more.
 
 Omarchy plays a loop from `backgrounds/loops/`. The video must have the same name as the wallpaper.
@@ -118,7 +124,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 | [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | Mist | No |
 | [Mochen](https://github.com/hexawulf/omarchy-mochen-theme) | Light | Yes | Mist | No |
 | [Mumen](https://github.com/hexawulf/omarchy-mumen-theme) | Light | Yes | Mist | No |
-| [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom | No |
+| [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom | 4K |
 | [Redshift Reverie](https://github.com/hexawulf/omarchy-redshift-reverie-theme) | Light | Yes | Zoom | Yes |
 | [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | Mist | No |
 | [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | Mist | No |

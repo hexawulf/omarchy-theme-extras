@@ -165,7 +165,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 | [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom | 4K |
 | [Redshift Reverie](https://github.com/hexawulf/omarchy-redshift-reverie-theme) | Light | Yes | Zoom | Yes |
 | [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | 4K walk | 4K |
-| [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | Mist | No |
+| [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | 4K walk | 4K |
 
 `render-intro.sh` makes zoom intros only. The mist intros are finished clips.
 

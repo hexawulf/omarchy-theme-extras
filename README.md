@@ -6,11 +6,36 @@ The scripts live here so that the theme repositories contain only theme files.
 
 | Script | Use |
 |---|---|
+| `loop.sh` | Turns animated wallpapers [off or on](#turn-animated-wallpapers-on-or-off) |
 | `ghostty-theme.sh` | Adds the [Ghostty](https://ghostty.org/) theme of a theme and switches it with the theme |
 | `fastfetch-theme.sh` | Adds the pixel-art [Fastfetch](https://github.com/fastfetch-cli/fastfetch) layout of a theme and switches it with the theme |
 | `render-intro.sh` | Renders a zoom intro in another size, such as 4K, or from your own wallpaper |
 | `play-intro.sh` | Plays an intro video once, to test a new render |
 | `animate-loop.py` | Turns a wallpaper into an animated loop with Google Veo 3.1. Drafts cost money |
+
+## Turn animated wallpapers on or off
+
+Copy one of these commands into a terminal. You do not need to download anything first.
+
+**Off** (show the still wallpaper):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hexawulf/omarchy-theme-extras/main/loop.sh | bash -s off
+```
+
+**On** (play the animated wallpaper again):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hexawulf/omarchy-theme-extras/main/loop.sh | bash -s on
+```
+
+The switch works for every Omarchy theme with an animated wallpaper. It stays set after a restart, a theme change, or a theme update. The intro still plays once.
+
+**Power use:** The animated wallpaper plays all the time, like the ones in the stock Omarchy themes. It stops behind a fullscreen window. On a desktop with a GeForce RTX 2080 Ti, the graphics card used about 90 W with the animation and about 50 W with the still wallpaper. Other graphics cards can differ. The [Omarchy manual](https://github.com/omacom/omarchy/blob/HEAD/manual/40-backgrounds.md) says that laptops on battery show the still wallpaper.
+
+To see the current setting, use `bash -s status`. If you have a clone of this repository, run `./loop.sh off`, `./loop.sh on`, or `./loop.sh status`.
+
+The script does not change your themes. It renames the `loops` folder in the copy that Omarchy makes of the active theme, and adds a hook that does the same after each theme change. After a theme change, the animation can play for a moment before it stops.
 
 ## Get the scripts
 
@@ -49,13 +74,23 @@ The script copies the layout to `~/.config/fastfetch/themes/` and adds an Omarch
 
 The files come from the installed theme. If you installed the theme from the Omarchy Marketplace, the script downloads them from GitHub.
 
+### Compact layouts for small screens
+
+Every theme also has a compact layout. It needs 61 columns and 18 rows, so it fits half of a 1366x768 laptop screen. The full layout needs 86 columns and 27 rows.
+
+```bash
+./fastfetch-theme.sh install mumen --compact
+```
+
+To go back to the full layout, run the same command without `--compact`.
+
 To remove a layout:
 
 ```bash
 ./fastfetch-theme.sh uninstall mumen
 ```
 
-Kiri-kage is a dark theme with an optional light Ghostty theme. Add `--light` if you use that one.
+Kiri-kage is a dark theme with an optional light Ghostty theme. Add `--light` if you use that one. You can use it together with `--compact`.
 
 The layouts need a Nerd Font and a terminal with true color.
 

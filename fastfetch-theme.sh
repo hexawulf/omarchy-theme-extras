@@ -2,7 +2,7 @@
 # Author: Erling Wulf Weinreich (0xWulf) <dev@0xwulf.dev>
 # Description: Install or remove the Fastfetch layout of a 0xWulf Omarchy theme, with a
 #              theme-set hook that switches the layout when you switch themes.
-# Modified: 2026-12-24
+# Modified: 2026-12-25
 
 set -euo pipefail
 
@@ -15,6 +15,7 @@ Usage: fastfetch-theme.sh install|uninstall THEME [options]
 Themes: $THEMES
 
 Options:
+  --compact     Use the small layout, for laptops and small terminals (61 columns, 18 rows)
   --light       Kiri-kage only: use the layout for its light Ghostty theme
   --source DIR  Read the layout files from DIR (default: the installed theme, then GitHub)
   --dry-run     Print the actions and change nothing
@@ -24,10 +25,11 @@ EOF
 
 die() { printf 'Error: %s\n' "$1" >&2; exit 1; }
 
-ACTION="" SLUG="" SOURCE="" LIGHT=0 DRY_RUN=0
+ACTION="" SLUG="" SOURCE="" COMPACT="" LIGHT=0 DRY_RUN=0
 while (( $# > 0 )); do
   case "$1" in
     install|uninstall) ACTION="$1"; shift ;;
+    --compact) COMPACT="-compact"; shift ;;
     --light) LIGHT=1; shift ;;
     --source) [[ $# -ge 2 ]] || die "--source needs a folder"; SOURCE="$2"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
@@ -47,8 +49,8 @@ DEST="$FF_DIR/themes/$SLUG"
 HOOK_DIR="$HOME/.config/omarchy/hooks/theme-set.d"
 HOOK_FILE="$HOOK_DIR/25-fastfetch-theme"
 
-FILES=(config.jsonc logo.txt)
-[[ "$SLUG" == "kiri-kage" ]] && FILES+=(config-dark.jsonc logo-dark.txt)
+FILES=("config$COMPACT.jsonc" "logo$COMPACT.txt")
+[[ "$SLUG" == "kiri-kage" ]] && FILES+=("config$COMPACT-dark.jsonc" "logo$COMPACT-dark.txt")
 
 if [[ "$ACTION" == "uninstall" ]]; then
   if (( DRY_RUN )); then
@@ -63,7 +65,7 @@ if [[ "$ACTION" == "uninstall" ]]; then
       unlink "$FF_CONFIG"
     fi
   fi
-  for f in "${FILES[@]}"; do
+  for f in {config,logo}{,-compact}{,-dark}.{jsonc,txt}; do
     if [[ -f "$DEST/$f" ]]; then unlink "$DEST/$f"; fi
   done
   if [[ -d "$DEST" ]]; then rmdir --ignore-fail-on-non-empty "$DEST"; fi
@@ -82,7 +84,8 @@ esac
 RAW="https://raw.githubusercontent.com/hexawulf/$REPO/main/extras/fastfetch"
 LOCAL="$HOME/.config/omarchy/themes/$SLUG/extras/fastfetch"
 
-if [[ -z "$SOURCE" && -f "$LOCAL/config.jsonc" ]]; then SOURCE="$LOCAL"; fi
+# An installed theme that is not up to date can lack the compact files. Then use GitHub.
+if [[ -z "$SOURCE" && -f "$LOCAL/${FILES[0]}" ]]; then SOURCE="$LOCAL"; fi
 if [[ -n "$SOURCE" ]]; then
   for f in "${FILES[@]}"; do [[ -f "$SOURCE/$f" ]] || die "missing file: $SOURCE/$f"; done
 fi
@@ -104,15 +107,16 @@ for f in "${FILES[@]}"; do
   fi
 done
 # Kiri-kage is a dark theme with an optional light terminal.
-if [[ "$SLUG" == "kiri-kage" && "$LIGHT" -eq 0 ]]; then
-  cp "$STAGE/config-dark.jsonc" "$STAGE/config.jsonc"
-fi
+ACTIVE="config$COMPACT.jsonc"
+if [[ "$SLUG" == "kiri-kage" && "$LIGHT" -eq 0 ]]; then ACTIVE="config$COMPACT-dark.jsonc"; fi
 
 mkdir -p "$DEST" "$HOOK_DIR"
 if [[ -f "$FF_CONFIG" && ! -L "$FF_CONFIG" && ! -f "$FF_DEFAULT" ]]; then
   cp -a "$FF_CONFIG" "$FF_DEFAULT"
 fi
 for f in "${FILES[@]}"; do install -m 644 "$STAGE/$f" "$DEST/$f"; done
+# The hook links config.jsonc, so the chosen layout gets that name.
+if [[ "$ACTIVE" != "config.jsonc" ]]; then install -m 644 "$STAGE/$ACTIVE" "$DEST/config.jsonc"; fi
 
 cat > "$STAGE/hook" <<'EOF'
 #!/usr/bin/env bash
@@ -150,5 +154,5 @@ EOF
 install -m 755 "$STAGE/hook" "$HOOK_FILE"
 "$HOOK_FILE"
 
-printf 'Installed the %s Fastfetch layout in %s\n' "$SLUG" "$DEST"
+printf 'Installed the %s%s Fastfetch layout in %s\n' "$SLUG" "${COMPACT:+ compact}" "$DEST"
 printf 'Fastfetch uses it while the theme is active.\n'

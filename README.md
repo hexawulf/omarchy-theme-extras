@@ -163,6 +163,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 | [Mochen](https://github.com/hexawulf/omarchy-mochen-theme) | Light | Yes | Mist | No |
 | [Mumen](https://github.com/hexawulf/omarchy-mumen-theme) | Light | Yes | Mist | No |
 | [Oppacrypt](https://github.com/hexawulf/omarchy-oppacrypt-theme) | Dark | Yes | Zoom | 4K |
+| [Oxide Siren](https://github.com/hexawulf/omarchy-oxide-siren-theme) | Dark | Yes | Zoom | No |
 | [Redshift Reverie](https://github.com/hexawulf/omarchy-redshift-reverie-theme) | Light | Yes | Zoom | Yes |
 | [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | 4K walk | 4K |
 | [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | 4K walk | 4K |

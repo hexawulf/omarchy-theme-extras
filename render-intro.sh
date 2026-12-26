@@ -2,7 +2,7 @@
 # Author: Erling Wulf Weinreich (0xWulf) <dev@0xwulf.dev>
 # Description: Render a zoom intro video from a wallpaper with FFmpeg. The clip starts slightly
 #              closer and ends on the exact wallpaper, so Omarchy hands over without a jump.
-# Modified: 2026-12-25
+# Modified: 2026-12-26
 
 set -euo pipefail
 
@@ -12,7 +12,7 @@ Usage: render-intro.sh THEME [options]
        render-intro.sh --input IMAGE --out FILE.mp4 [options]
 
 Themes with a zoom intro: azure-automaton, azure-desert, frost-echo,
-                          oppacrypt, redshift-reverie
+                          oppacrypt, oxide-siren, redshift-reverie
 A theme name writes to its installed backgrounds/intros/ folder, where Omarchy plays it.
 
 Options:
@@ -57,6 +57,7 @@ if [[ -n "$THEME" ]]; then
     azure-desert) : "${FOCUS:=0.74,0.68}" "${CRF:=19}" ;;
     frost-echo) : "${FOCUS:=0.66,0.58}" ;;
     oppacrypt) : "${FOCUS:=0.69,0.50}" ;;
+    oxide-siren) : "${FOCUS:=0.66,0.48}" ;;
     redshift-reverie) : "${FOCUS:=0.785,0.600}" ;;
     *) die "no zoom intro for \"$THEME\". Use --input and --out for another wallpaper." ;;
   esac

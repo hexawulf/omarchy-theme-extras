@@ -2,11 +2,11 @@
 # Author: Erling Wulf Weinreich (0xWulf) <dev@0xwulf.dev>
 # Description: Install or remove the Fastfetch layout of a 0xWulf Omarchy theme, with a
 #              theme-set hook that switches the layout when you switch themes.
-# Modified: 2026-12-25
+# Modified: 2026-12-26
 
 set -euo pipefail
 
-THEMES="azure-automaton azure-desert frost-echo kiri-kage mochen mumen oppacrypt redshift-reverie sekigan sumika"
+THEMES="azure-automaton azure-desert frost-echo kiri-kage mochen mumen oppacrypt oxide-siren redshift-reverie sekigan sumika"
 
 usage() {
   cat <<EOF

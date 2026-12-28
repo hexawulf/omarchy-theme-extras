@@ -158,7 +158,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 |---|---|---|---|---|
 | [Azure Automaton](https://github.com/hexawulf/omarchy-azure-automaton) | Light | Yes | Zoom | No |
 | [Azure Desert](https://github.com/hexawulf/omarchy-azure-desert-theme) | Dark | Yes | Dust gust | Yes |
-| [Duskberth](https://github.com/hexawulf/omarchy-duskberth-theme) | Dark | Yes | Zoom | No |
+| [Duskberth](https://github.com/hexawulf/omarchy-duskberth-theme) | Dark | Yes | Walk-in | Yes |
 | [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Zoom | No |
 | [Hearthstride](https://github.com/hexawulf/omarchy-hearthstride-theme) | Light | Yes | Walk-in | Yes |
 | [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | 4K walk | 4K |

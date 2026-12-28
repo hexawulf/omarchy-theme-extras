@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-THEMES="azure-automaton azure-desert duskberth frost-echo hearthstride heron-pointer kiri-kage mochen mumen oppacrypt oxide-siren redshift-reverie sekigan solitary-vigil sumika"
+THEMES="azure-automaton azure-desert duskberth frost-echo hearthstride heron-pointer kiri-kage lotus-standby mochen mumen oppacrypt oxide-siren redshift-reverie sekigan solitary-vigil sumika"
 
 usage() {
   cat <<EOF

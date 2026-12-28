@@ -12,7 +12,7 @@ Usage: render-intro.sh THEME [options]
        render-intro.sh --input IMAGE --out FILE.mp4 [options]
 
 Themes with a zoom intro: azure-automaton, azure-desert, duskberth, frost-echo,
-                          hearthstride, oppacrypt, oxide-siren,
+                          hearthstride, heron-pointer, oppacrypt, oxide-siren,
                           redshift-reverie, solitary-vigil
 A theme name writes to its installed backgrounds/intros/ folder, where Omarchy plays it.
 
@@ -59,6 +59,7 @@ if [[ -n "$THEME" ]]; then
     duskberth) : "${FOCUS:=0.58,0.56}" "${CRF:=21}" ;;
     frost-echo) : "${FOCUS:=0.66,0.58}" ;;
     hearthstride) : "${FOCUS:=0.47,0.60}" "${CRF:=21}" ;;
+    heron-pointer) : "${FOCUS:=0.64,0.36}" ;;
     oppacrypt) : "${FOCUS:=0.69,0.50}" ;;
     oxide-siren) : "${FOCUS:=0.66,0.48}" ;;
     redshift-reverie) : "${FOCUS:=0.785,0.600}" ;;
@@ -91,12 +92,13 @@ SW=$(( W * 3 )) SH=$(( H * 3 ))
 VF="scale=${SW}:${SH}:force_original_aspect_ratio=increase:flags=lanczos,crop=${SW}:${SH}"
 VF+=",zoompan=z='1+${DELTA}*pow(1-on/$(( FRAMES - 1 ))\,3)'"
 VF+=":x='(iw-iw/zoom)*${FOCUS%,*}':y='(ih-ih/zoom)*${FOCUS#*,}':d=${FRAMES}:s=${W}x${H}:fps=${FPS}"
-VF+=",scale=in_range=pc:out_range=tv,format=yuv420p"
+VF+=",scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
 
 # Write next to the target first, so a failed render never replaces a working intro.
 PART="${OUT%.mp4}.part.mp4"
 CMD=(ffmpeg -y -hide_banner -loglevel error -stats -i "$INPUT" -vf "$VF" -frames:v "$FRAMES"
-  -an -c:v libx264 -preset medium -crf "$CRF" -pix_fmt yuv420p -movflags +faststart "$PART")
+  -an -c:v libx264 -preset medium -crf "$CRF" -pix_fmt yuv420p
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart "$PART")
 
 if (( DRY_RUN )); then
   printf '[dry-run] Would write %s\n[dry-run]' "$OUT"

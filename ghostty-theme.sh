@@ -2,11 +2,11 @@
 # Author: Erling Wulf Weinreich (0xWulf) <dev@0xwulf.dev>
 # Description: Install or remove the Ghostty theme of a 0xWulf Omarchy theme, with a
 #              theme-set hook that selects it when you switch themes.
-# Modified: 2026-12-28
+# Modified: 2026-12-31
 
 set -euo pipefail
 
-THEMES="azure-automaton azure-desert duskberth frost-echo hearthstride heron-pointer kiri-kage lotus-standby mochen mumen oppacrypt oxide-siren redshift-reverie sekigan solitary-vigil sumika"
+THEMES="azure-automaton azure-desert duskberth frost-echo hearthstride heron-pointer kiri-kage lotus-standby mochen mumen oppacrypt oxide-siren redshift-reverie sekigan solitary-vigil sumika umber-ebb"
 
 usage() {
   cat <<EOF

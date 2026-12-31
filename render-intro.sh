@@ -2,7 +2,7 @@
 # Author: Erling Wulf Weinreich (0xWulf) <dev@0xwulf.dev>
 # Description: Render a zoom intro video from a wallpaper with FFmpeg. The clip starts slightly
 #              closer and ends on the exact wallpaper, so Omarchy hands over without a jump.
-# Modified: 2026-12-28
+# Modified: 2026-12-31
 
 set -euo pipefail
 
@@ -13,7 +13,7 @@ Usage: render-intro.sh THEME [options]
 
 Themes with a zoom intro: azure-automaton, azure-desert, duskberth, frost-echo,
                           hearthstride, heron-pointer, lotus-standby, oppacrypt,
-                          oxide-siren, redshift-reverie, solitary-vigil
+                          oxide-siren, redshift-reverie, solitary-vigil, umber-ebb
 A theme name writes to its installed backgrounds/intros/ folder, where Omarchy plays it.
 
 Options:
@@ -65,9 +65,13 @@ if [[ -n "$THEME" ]]; then
     oxide-siren) : "${FOCUS:=0.66,0.48}" ;;
     redshift-reverie) : "${FOCUS:=0.785,0.600}" ;;
     solitary-vigil) : "${FOCUS:=0.26,0.62}" ;;
+    umber-ebb) : "${FOCUS:=0.66,0.70}" "${CRF:=19}" ;;
     *) die "no zoom intro for \"$THEME\". Use --input and --out for another wallpaper." ;;
   esac
   DIR="$HOME/.config/omarchy/themes/$THEME/backgrounds"
+  if [[ -z "$INPUT" && -f "$DIR/01-$THEME.jpg" ]]; then
+    INPUT="$DIR/01-$THEME.jpg"
+  fi
   : "${INPUT:=$DIR/01-$THEME.jpeg}" "${OUT:=$DIR/intros/01-$THEME.mp4}"
 fi
 [[ -n "$INPUT" && -n "$OUT" ]] || { usage >&2; exit 1; }

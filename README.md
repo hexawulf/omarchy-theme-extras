@@ -173,7 +173,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 | [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | 4K walk | 4K |
 | [Solitary Vigil](https://github.com/hexawulf/omarchy-solitary-vigil-theme) | Dark | Yes | 4K walk | 4K |
 | [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | 4K walk | 4K |
-| [Umber Ebb](https://github.com/hexawulf/omarchy-umber-ebb-theme) | Dark | Yes | Zoom | No |
+| [Umber Ebb](https://github.com/hexawulf/omarchy-umber-ebb-theme) | Dark | Yes | 4K wake-up | 4K |
 
 `render-intro.sh` makes zoom intros only. The mist intros are finished clips.
 

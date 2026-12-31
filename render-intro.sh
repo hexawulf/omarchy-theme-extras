@@ -12,9 +12,9 @@ Usage: render-intro.sh THEME [options]
        render-intro.sh --input IMAGE --out FILE.mp4 [options]
 
 Themes with a zoom intro: azure-automaton, azure-desert, duskberth, frost-echo,
-                          halflight, hearthstride, heron-pointer, lotus-standby,
-                          night-broth, oppacrypt, oxide-siren, redshift-reverie,
-                          solitary-vigil, umber-ebb
+                          halflight, hearthstride, heron-pointer, jade-encore,
+                          lotus-standby, night-broth, oppacrypt, oxide-siren,
+                          redshift-reverie, solitary-vigil, umber-ebb
 A theme name writes to its installed backgrounds/intros/ folder, where Omarchy plays it.
 
 Options:
@@ -62,6 +62,7 @@ if [[ -n "$THEME" ]]; then
     halflight) : "${FOCUS:=0.78,0.55}" ;;
     hearthstride) : "${FOCUS:=0.47,0.60}" "${CRF:=21}" ;;
     heron-pointer) : "${FOCUS:=0.64,0.36}" ;;
+    jade-encore) : "${FOCUS:=0.71,0.38}" ;;
     lotus-standby) : "${FOCUS:=0.62,0.66}" ;;
     night-broth) : "${FOCUS:=0.80,0.70}" "${ZOOM:=1.08}" "${CRF:=19}" ;;
     oppacrypt) : "${FOCUS:=0.69,0.50}" ;;

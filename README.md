@@ -163,7 +163,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 | [Halflight](https://github.com/hexawulf/omarchy-halflight-theme) | Light | Yes | Zoom | No |
 | [Hearthstride](https://github.com/hexawulf/omarchy-hearthstride-theme) | Light | Yes | Walk-in | Yes |
 | [Heron Pointer](https://github.com/hexawulf/omarchy-heron-pointer-theme) | Light | Yes | Zoom | No |
-| [Jade Encore](https://github.com/hexawulf/omarchy-jade-encore-theme) | Dark | Yes | Zoom | No |
+| [Jade Encore](https://github.com/hexawulf/omarchy-jade-encore-theme) | Dark | Yes | Lights-up | Yes |
 | [Kiri-kage](https://github.com/hexawulf/omarchy-kiri-kage-theme) | Dark | Yes | 4K walk | 4K |
 | [Lotus Standby](https://github.com/hexawulf/omarchy-lotus-standby-theme) | Dark | Yes | 4K lantern | 4K |
 | [Mochen](https://github.com/hexawulf/omarchy-mochen-theme) | Light | Yes | Mist | No |

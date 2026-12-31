@@ -12,8 +12,9 @@ Usage: render-intro.sh THEME [options]
        render-intro.sh --input IMAGE --out FILE.mp4 [options]
 
 Themes with a zoom intro: azure-automaton, azure-desert, duskberth, frost-echo,
-                          hearthstride, heron-pointer, lotus-standby, oppacrypt,
-                          oxide-siren, redshift-reverie, solitary-vigil, umber-ebb
+                          hearthstride, heron-pointer, lotus-standby, night-broth,
+                          oppacrypt, oxide-siren, redshift-reverie, solitary-vigil,
+                          umber-ebb
 A theme name writes to its installed backgrounds/intros/ folder, where Omarchy plays it.
 
 Options:
@@ -22,7 +23,7 @@ Options:
   --res WxH         Resolution (default: 2560x1440)
   --fps N           Frame rate (default: 60)
   --duration SEC    Length in seconds (default: 5)
-  --zoom FACTOR     Zoom at the start, above 1 and up to 2 (default: 1.12)
+  --zoom FACTOR     Zoom at the start, above 1 and up to 2 (default: 1.12, or set by the theme)
   --focus X,Y       Point to zoom out from, 0 to 1 (default: 0.5,0.5, or set by the theme)
   --crf N           H.264 quality, lower is better and larger (default: 17, or set by the theme)
   --preview FILE    Also write a small looping WebP
@@ -33,7 +34,7 @@ EOF
 
 die() { printf 'Error: %s\n' "$1" >&2; exit 1; }
 
-THEME="" INPUT="" OUT="" RES="2560x1440" FPS="60" DURATION="5" ZOOM="1.12"
+THEME="" INPUT="" OUT="" RES="2560x1440" FPS="60" DURATION="5" ZOOM=""
 FOCUS="" CRF="" PREVIEW="" DRY_RUN=0
 while (( $# > 0 )); do
   case "$1" in
@@ -61,6 +62,7 @@ if [[ -n "$THEME" ]]; then
     hearthstride) : "${FOCUS:=0.47,0.60}" "${CRF:=21}" ;;
     heron-pointer) : "${FOCUS:=0.64,0.36}" ;;
     lotus-standby) : "${FOCUS:=0.62,0.66}" ;;
+    night-broth) : "${FOCUS:=0.80,0.70}" "${ZOOM:=1.08}" "${CRF:=19}" ;;
     oppacrypt) : "${FOCUS:=0.69,0.50}" ;;
     oxide-siren) : "${FOCUS:=0.66,0.48}" ;;
     redshift-reverie) : "${FOCUS:=0.785,0.600}" ;;
@@ -75,7 +77,7 @@ if [[ -n "$THEME" ]]; then
   : "${INPUT:=$DIR/01-$THEME.jpeg}" "${OUT:=$DIR/intros/01-$THEME.mp4}"
 fi
 [[ -n "$INPUT" && -n "$OUT" ]] || { usage >&2; exit 1; }
-: "${FOCUS:=0.5,0.5}" "${CRF:=17}"
+: "${FOCUS:=0.5,0.5}" "${ZOOM:=1.12}" "${CRF:=17}"
 
 NUM='[0-9]+([.][0-9]+)?'
 [[ -f "$INPUT" ]] || die "wallpaper not found: $INPUT"

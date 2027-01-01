@@ -13,8 +13,9 @@ Usage: render-intro.sh THEME [options]
 
 Themes with a zoom intro: azure-automaton, azure-desert, cinnabar-court, duskberth,
                           frost-echo, halflight, hearthstride, heron-pointer,
-                          jade-encore, lotus-standby, night-broth, oppacrypt,
-                          oxide-siren, redshift-reverie, solitary-vigil, umber-ebb
+                          jade-encore, lotus-standby, mercury-sentry, night-broth,
+                          oppacrypt, oxide-siren, redshift-reverie, solitary-vigil,
+                          umber-ebb
 A theme name writes to its installed backgrounds/intros/ folder, where Omarchy plays it.
 
 Options:
@@ -65,6 +66,7 @@ if [[ -n "$THEME" ]]; then
     heron-pointer) : "${FOCUS:=0.64,0.36}" ;;
     jade-encore) : "${FOCUS:=0.71,0.38}" ;;
     lotus-standby) : "${FOCUS:=0.62,0.66}" ;;
+    mercury-sentry) : "${FOCUS:=0.73,0.44}" ;;
     night-broth) : "${FOCUS:=0.80,0.70}" "${ZOOM:=1.08}" "${CRF:=19}" ;;
     oppacrypt) : "${FOCUS:=0.69,0.50}" ;;
     oxide-siren) : "${FOCUS:=0.66,0.48}" ;;

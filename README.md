@@ -158,7 +158,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 |---|---|---|---|---|
 | [Azure Automaton](https://github.com/hexawulf/omarchy-azure-automaton) | Light | Yes | Zoom | No |
 | [Azure Desert](https://github.com/hexawulf/omarchy-azure-desert-theme) | Dark | Yes | Dust gust | Yes |
-| [Cinnabar Court](https://github.com/hexawulf/omarchy-cinnabar-court-theme) | Dark | Yes | Zoom | No |
+| [Cinnabar Court](https://github.com/hexawulf/omarchy-cinnabar-court-theme) | Dark | Yes | Zoom | Yes |
 | [Duskberth](https://github.com/hexawulf/omarchy-duskberth-theme) | Dark | Yes | Walk-in | Yes |
 | [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Zoom | No |
 | [Halflight](https://github.com/hexawulf/omarchy-halflight-theme) | Light | Yes | Zoom | No |

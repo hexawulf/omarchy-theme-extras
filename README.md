@@ -161,7 +161,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 | [Cinnabar Court](https://github.com/hexawulf/omarchy-cinnabar-court-theme) | Dark | Yes | Zoom | Yes |
 | [Duskberth](https://github.com/hexawulf/omarchy-duskberth-theme) | Dark | Yes | Walk-in | Yes |
 | [Forgotten Bride](https://github.com/hexawulf/omarchy-forgotten-bride-theme) | Dark | Yes | Zoom | Yes |
-| [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Zoom | No |
+| [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Snow zoom | Yes |
 | [Halflight](https://github.com/hexawulf/omarchy-halflight-theme) | Light | Yes | Light gift | Yes |
 | [Hearthstride](https://github.com/hexawulf/omarchy-hearthstride-theme) | Light | Yes | Walk-in | Yes |
 | [Heron Pointer](https://github.com/hexawulf/omarchy-heron-pointer-theme) | Light | Yes | 4K watercolor | 4K |

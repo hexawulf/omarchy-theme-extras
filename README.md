@@ -160,6 +160,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 | [Azure Desert](https://github.com/hexawulf/omarchy-azure-desert-theme) | Dark | Yes | Dust gust | Yes |
 | [Cinnabar Court](https://github.com/hexawulf/omarchy-cinnabar-court-theme) | Dark | Yes | Zoom | Yes |
 | [Duskberth](https://github.com/hexawulf/omarchy-duskberth-theme) | Dark | Yes | Walk-in | Yes |
+| [Forgotten Bride](https://github.com/hexawulf/omarchy-forgotten-bride-theme) | Dark | Yes | Zoom | Yes |
 | [Frost Echo](https://github.com/hexawulf/omarchy-frost-echo) | Light | Yes | Zoom | No |
 | [Halflight](https://github.com/hexawulf/omarchy-halflight-theme) | Light | Yes | Light gift | Yes |
 | [Hearthstride](https://github.com/hexawulf/omarchy-hearthstride-theme) | Light | Yes | Walk-in | Yes |

@@ -2,7 +2,7 @@
 # Author: Erling Wulf Weinreich (0xWulf) <dev@0xwulf.dev>
 # Description: Render a zoom intro video from a wallpaper with FFmpeg. The clip starts slightly
 #              closer and ends on the exact wallpaper, so Omarchy hands over without a jump.
-# Modified: 2027-01-01
+# Modified: 2027-01-02
 
 set -euo pipefail
 
@@ -12,10 +12,10 @@ Usage: render-intro.sh THEME [options]
        render-intro.sh --input IMAGE --out FILE.mp4 [options]
 
 Themes with a zoom intro: azure-automaton, azure-desert, cinnabar-court, duskberth,
-                          frost-echo, halflight, hearthstride, heron-pointer,
-                          jade-encore, lotus-standby, mercury-sentry, night-broth,
-                          oppacrypt, oxide-siren, redshift-reverie, solitary-vigil,
-                          umber-ebb
+                          forgotten-bride, frost-echo, halflight, hearthstride,
+                          heron-pointer, jade-encore, lotus-standby, mercury-sentry,
+                          night-broth, oppacrypt, oxide-siren, redshift-reverie,
+                          solitary-vigil, umber-ebb
 A theme name writes to its installed backgrounds/intros/ folder, where Omarchy plays it.
 
 Options:
@@ -60,6 +60,7 @@ if [[ -n "$THEME" ]]; then
     azure-desert) : "${FOCUS:=0.74,0.68}" "${CRF:=19}" ;;
     cinnabar-court) : "${FOCUS:=0.71,0.52}" ;;
     duskberth) : "${FOCUS:=0.58,0.56}" "${CRF:=21}" ;;
+    forgotten-bride) : "${FOCUS:=0.68,0.28}" ;;
     frost-echo) : "${FOCUS:=0.66,0.58}" ;;
     halflight) : "${FOCUS:=0.78,0.55}" ;;
     hearthstride) : "${FOCUS:=0.47,0.60}" "${CRF:=21}" ;;

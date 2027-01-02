@@ -177,6 +177,7 @@ Omarchy plays a loop from `backgrounds/loops/`. The video must have the same nam
 | [Redshift Reverie](https://github.com/hexawulf/omarchy-redshift-reverie-theme) | Light | Yes | Zoom | Yes |
 | [Sekigan](https://github.com/hexawulf/omarchy-sekigan-theme) | Light | Yes | 4K walk | 4K |
 | [Solitary Vigil](https://github.com/hexawulf/omarchy-solitary-vigil-theme) | Dark | Yes | 4K walk | 4K |
+| [Starkeep](https://github.com/hexawulf/omarchy-starkeep-theme) | Light | Yes | Star collecting | Yes |
 | [Sumika](https://github.com/hexawulf/omarchy-sumika-theme) | Light | Yes | 4K walk | 4K |
 | [Umber Ebb](https://github.com/hexawulf/omarchy-umber-ebb-theme) | Dark | Yes | 4K wake-up | 4K |
 

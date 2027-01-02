@@ -15,7 +15,7 @@ Themes with a zoom intro: azure-automaton, azure-desert, cinnabar-court, duskber
                           forgotten-bride, frost-echo, halflight, hearthstride,
                           heron-pointer, jade-encore, lotus-standby, mercury-sentry,
                           night-broth, oppacrypt, oxide-siren, redshift-reverie,
-                          solitary-vigil, umber-ebb
+                          solitary-vigil, starkeep, umber-ebb
 A theme name writes to its installed backgrounds/intros/ folder, where Omarchy plays it.
 
 Options:
@@ -73,12 +73,15 @@ if [[ -n "$THEME" ]]; then
     oxide-siren) : "${FOCUS:=0.66,0.48}" ;;
     redshift-reverie) : "${FOCUS:=0.785,0.600}" ;;
     solitary-vigil) : "${FOCUS:=0.26,0.62}" ;;
+    starkeep) : "${FOCUS:=0.78,0.20}" ;;
     umber-ebb) : "${FOCUS:=0.66,0.70}" "${CRF:=19}" ;;
     *) die "no zoom intro for \"$THEME\". Use --input and --out for another wallpaper." ;;
   esac
   DIR="$HOME/.config/omarchy/themes/$THEME/backgrounds"
   if [[ -z "$INPUT" && -f "$DIR/01-$THEME.jpg" ]]; then
     INPUT="$DIR/01-$THEME.jpg"
+  elif [[ -z "$INPUT" && -f "$DIR/01-$THEME.png" ]]; then
+    INPUT="$DIR/01-$THEME.png"
   fi
   : "${INPUT:=$DIR/01-$THEME.jpeg}" "${OUT:=$DIR/intros/01-$THEME.mp4}"
 fi
